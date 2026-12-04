@@ -5,7 +5,7 @@ name: monitoring
 services:
   uptime-kuma:
     # slim: SQLite only, no embedded MariaDB or Chromium; rootless: runs as user "node"
-    image: louislam/uptime-kuma:2.5.9-slim-rootless@sha256:053a48927ee714b1da78c6810041a44a266bd8c06dc30ead5b3f459d0f219fb0
+    image: louislam/uptime-kuma:2.5.12-slim-rootless@sha256:212d2131952eded9b2508620455f15f5c2c85c262aafd23b97a7447c53e1d1bc
     environment:
       # Skips the database setup page on the first start; SQLite lives in the volume below
       UPTIME_KUMA_DB_TYPE: sqlite
