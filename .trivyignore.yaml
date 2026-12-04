@@ -38,3 +38,12 @@ vulnerabilities:
       Re-reviewed 2026-12-04: still present in the pinned Kuma 2.5.9 image; the 2.5.12 update adds new
       critical findings and is postponed, so extended by 30 days.
     expired_at: 2027-01-09
+  - id: CVE-2026-137199
+    paths:
+      - app/node_modules/cross-spawn/package.json
+      - usr/local/lib/node_modules/npm/node_modules/cross-spawn/package.json
+    statement: >-
+      cross-spawn inside the Uptime Kuma image; the flaw only affects Windows, the container runs Linux and
+      spawns no user-controlled commands. Not fixed in Kuma 2.5.12 either; accepted until the Kuma update
+      after 2026-12. Added 2026-12-04.
+    expired_at: 2027-01-09
