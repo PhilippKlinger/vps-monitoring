@@ -20,3 +20,8 @@ updates:
       default-days: 14
     commit-message:
       prefix: "ci(deps)"
+    # init, analyze and upload-sarif must share one version, so update them together
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
