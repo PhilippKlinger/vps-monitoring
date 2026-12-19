@@ -47,3 +47,12 @@ vulnerabilities:
       spawns no user-controlled commands. Not fixed in Kuma 2.5.12 either; accepted until the Kuma update
       after 2026-12. Added 2026-12-04.
     expired_at: 2027-01-09
+  - id: CVE-2026-126837
+    paths:
+      - app/node_modules/mongodb/package.json
+    statement: >-
+      mongodb (npm), SRV validation can redirect database connections. Only used by MongoDB monitors, whose
+      connection string the admin enters; all configured monitors are of type HTTP(s) and the dashboard is
+      reachable only through an SSH tunnel. Not fixed in Kuma 2.5.13 either, which adds new critical
+      findings. Added 2026-12-19.
+    expired_at: 2027-01-09
