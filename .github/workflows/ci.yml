@@ -157,3 +157,11 @@ jobs:
           docker run --rm -v "${PWD}/.trivyignore.yaml:/trivyignore.yaml:ro" "${TRIVY_IMAGE}" \
             image --no-progress --quiet --severity CRITICAL --ignore-unfixed \
             --ignorefile /trivyignore.yaml --exit-code 1 "${image}"
+
+  report-failure:
+    name: Report failed scheduled run
+    needs: [validate, smoke-test, image-scan]
+    if: failure() && github.event_name == 'schedule'
+    permissions:
+      issues: write
+    uses: $/.github/workflows/report-failure.yml
