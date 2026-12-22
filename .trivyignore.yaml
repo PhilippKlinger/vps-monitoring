@@ -1,4 +1,4 @@
-# Accepted risks for the pinned Uptime Kuma image, reviewed 2026-12-04.
+# Accepted risks for the pinned Uptime Kuma image, reviewed 2026-12-22.
 # The image stays on 2.5.9 for now: 2.5.12 and 2.5.13 add new critical findings. The components below are
 # bundled by the image.
 # Each entry expires: after that date the CI fails again and the finding has to be reviewed anew.
@@ -8,46 +8,46 @@ vulnerabilities:
     statement: >-
       libbrotli1 (Debian base). Kuma only decodes responses of the monitored sites, which are our own;
       no untrusted input reaches the decoder.
-      Re-reviewed 2026-12-04: still present in the pinned Kuma 2.5.9 image; the 2.5.12 update adds new
-      critical findings and is postponed, so extended by 30 days.
-    expired_at: 2027-01-09
+      Re-reviewed 2026-12-22: still present in the pinned Kuma 2.5.9 image; 2.5.13 is the newest stable
+      release and adds new critical findings, so extended by 30 days.
+    expired_at: 2027-02-08
   - id: CVE-2026-41242
     statement: >-
       protobufjs (npm). Only used by gRPC monitors whose proto definition the admin enters; the dashboard
       is reachable only through an SSH tunnel and no gRPC monitors are configured.
-      Re-reviewed 2026-12-04: still present in the pinned Kuma 2.5.9 image; the 2.5.12 update adds new
-      critical findings and is postponed, so extended by 30 days.
-    expired_at: 2027-01-09
+      Re-reviewed 2026-12-22: still present in the pinned Kuma 2.5.9 image; 2.5.13 is the newest stable
+      release and adds new critical findings, so extended by 30 days.
+    expired_at: 2027-02-08
   - id: CVE-2026-59873
     statement: >-
       tar (npm), denial of service via crafted gzip archives. Kuma does not extract archives from
       untrusted sources at runtime.
-      Re-reviewed 2026-12-04: still present in the pinned Kuma 2.5.9 image; the 2.5.12 update adds new
-      critical findings and is postponed, so extended by 30 days.
-    expired_at: 2027-01-09
+      Re-reviewed 2026-12-22: still present in the pinned Kuma 2.5.9 image; 2.5.13 is the newest stable
+      release and adds new critical findings, so extended by 30 days.
+    expired_at: 2027-02-08
   - id: CVE-2024-24790
     statement: >-
       Go 1.20.5 stdlib in extra/healthcheck. The binary only requests http://localhost:3001 inside the
       container; no external input.
-      Re-reviewed 2026-12-04: still present in the pinned Kuma 2.5.9 image; the 2.5.12 update adds new
-      critical findings and is postponed, so extended by 30 days.
-    expired_at: 2027-01-09
+      Re-reviewed 2026-12-22: still present in the pinned Kuma 2.5.9 image; 2.5.13 is the newest stable
+      release and adds new critical findings, so extended by 30 days.
+    expired_at: 2027-02-08
   - id: CVE-2025-68121
     statement: >-
       Go 1.20.5 stdlib in extra/healthcheck, TLS session resumption. The healthcheck uses plain HTTP on
       localhost, no TLS session is resumed.
-      Re-reviewed 2026-12-04: still present in the pinned Kuma 2.5.9 image; the 2.5.12 update adds new
-      critical findings and is postponed, so extended by 30 days.
-    expired_at: 2027-01-09
+      Re-reviewed 2026-12-22: still present in the pinned Kuma 2.5.9 image; 2.5.13 is the newest stable
+      release and adds new critical findings, so extended by 30 days.
+    expired_at: 2027-02-08
   - id: CVE-2026-137199
     paths:
       - app/node_modules/cross-spawn/package.json
       - usr/local/lib/node_modules/npm/node_modules/cross-spawn/package.json
     statement: >-
       cross-spawn inside the Uptime Kuma image; the flaw only affects Windows, the container runs Linux and
-      spawns no user-controlled commands. Not fixed in Kuma 2.5.12 either; accepted until the Kuma update
-      after 2026-12. Added 2026-12-04.
-    expired_at: 2027-01-09
+      spawns no user-controlled commands. Not fixed in Kuma 2.5.13 either. Added 2026-12-04, re-reviewed
+      2026-12-22 and extended by 30 days.
+    expired_at: 2027-02-08
   - id: CVE-2026-126837
     paths:
       - app/node_modules/mongodb/package.json
@@ -55,5 +55,5 @@ vulnerabilities:
       mongodb (npm), SRV validation can redirect database connections. Only used by MongoDB monitors, whose
       connection string the admin enters; all configured monitors are of type HTTP(s) and the dashboard is
       reachable only through an SSH tunnel. Not fixed in Kuma 2.5.13 either, which adds new critical
-      findings. Added 2026-12-19.
-    expired_at: 2027-01-09
+      findings. Added 2026-12-19, re-reviewed 2026-12-22 and extended by 30 days.
+    expired_at: 2027-02-08
