@@ -1,0 +1,99 @@
+# Uptime Kuma runs on the server it watches, so it cannot report that the whole server is down.
+# This check opens the public status page from outside; it needs the server, Caddy and Kuma to answer.
+# About a quarter of the GitHub runners never get a connection to the server. One failure therefore
+# means nothing: five more runners try again five minutes later, and only if none of them gets an
+# answer an issue is opened. The next successful check closes it.
+name: Outside check
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Address to open (an address that returns 404 tests the alert)
+        default: https://status.philipp-klinger.com/status/overview
+
+permissions: {}
+
+concurrency:
+  group: outside-check
+
+env:
+  STATUS_URL: ${{ inputs.url || 'https://status.philipp-klinger.com/status/overview' }}
+
+jobs:
+  first:
+    name: Open the status page
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      WAIT_SECONDS: "0"
+    # Set only by a runner that got an answer
+    outputs: &check-outputs
+      reachable: ${{ steps.check.outputs.reachable }}
+    steps: &check-steps
+      - name: Open the status page
+        id: check
+        run: |
+          set -Eeuo pipefail
+          sleep "${WAIT_SECONDS}"
+          if curl --fail --silent --show-error --output /dev/null \
+            --max-time 20 --retry 2 --retry-delay 10 --retry-all-errors "${STATUS_URL}"; then
+            echo "The status page answers."
+            echo "reachable=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::warning::No valid answer on this runner."
+          fi
+
+  confirm:
+    name: Try again on another runner (${{ matrix.runner }})
+    needs: first
+    if: needs.first.outputs.reachable != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5]
+    env:
+      WAIT_SECONDS: "300"
+    outputs: *check-outputs
+    steps: *check-steps
+
+  report:
+    name: Open or close the issue
+    needs: [first, confirm]
+    # Without a completed second round there is no alert: a broken runner says nothing about the server.
+    # Such a run is red by itself.
+    if: ${{ !cancelled() && (needs.first.outputs.reachable == 'true' || needs.confirm.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      # The issue is public, so it only carries what a visitor sees and the link to the run.
+      # Assigned to the owner, because GitHub sends a notification for that.
+      - name: Open or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REACHABLE: ${{ needs.first.outputs.reachable == 'true' || needs.confirm.outputs.reachable == 'true' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -Eeuo pipefail
+          open="$(gh issue list --label outage --state open --json number --jq '.[0].number // empty')"
+          if [ "${REACHABLE}" = "true" ]; then
+            if [ -n "${open}" ]; then
+              gh issue close "${open}" --comment "The status page answers again. Run: ${RUN_URL}"
+            fi
+            exit 0
+          fi
+          if [ -n "${open}" ]; then
+            echo "Issue #${open} already reports the outage."
+            exit 0
+          fi
+          gh label create outage --color B60205 --description "The server does not answer from outside" --force
+          gh issue create --title "Status page not reachable from outside" --label outage \
+            --assignee "${GITHUB_REPOSITORY_OWNER}" \
+            --body "Six GitHub runners got no valid answer from the status page within about six minutes. Run: ${RUN_URL}"

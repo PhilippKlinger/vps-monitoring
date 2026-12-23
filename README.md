@@ -22,6 +22,7 @@ Monitoring stack for all projects on the VPS: [Uptime Kuma](https://github.com/l
 - Uptime Kuma checks every public address from outside, the way a visitor does (DNS, certificate, proxy, app)
 - Public status page at [status.philipp-klinger.com](https://status.philipp-klinger.com) with one page per project and neutral names only
 - Alerts go to Telegram and to the [incident assistant](https://github.com/PhilippKlinger/vps-incident-assistant)
+- Kuma cannot report the outage of its own server: a scheduled GitHub Actions run opens the status page from outside and files an issue if it stays unreachable
 - Kuma has no route to the project containers and no Docker socket; the dashboard is not public
 
 ## Architecture
@@ -40,6 +41,7 @@ flowchart LR
     end
     kuma -->|checks public URLs| internet([Internet])
     internet --> caddy
+    check["Outside check<br/>(GitHub Actions)"] -->|opens the status page| caddy
 ```
 
 ## Tech stack
@@ -54,7 +56,7 @@ flowchart LR
 - **Scan pinned image (Trivy):** accepted findings live in `.trivyignore.yaml` with a reason and an expiry date
 - **Security checks:** secret scan (gitleaks), workflow lint (zizmor), CodeQL for the workflows
 
-All checks are required before a merge. Troubleshooting: [RUNBOOK.md](RUNBOOK.md).
+All checks are required before a merge. Outside check and troubleshooting: [RUNBOOK.md](RUNBOOK.md).
 
 ## Related repositories
 

@@ -2,6 +2,21 @@
 
 Operating notes for the monitoring stack. The [incident assistant](https://github.com/PhilippKlinger/vps-incident-assistant) reads the Troubleshooting section below and links its cases in incident issues.
 
+## Outside check
+
+Kuma runs on the server it watches. If the whole server, Caddy or Kuma itself is down, no alert leaves it. `.github/workflows/outside-check.yml` covers that gap: a GitHub runner opens the public status page. If it gets no valid answer, five new runners try again five minutes later. Only if none of them succeeds, the workflow opens an issue with the label `outage`, assigned to the owner. The next successful check closes it.
+
+**Why six runners:** some GitHub runners never get a connection to the server (14 of 52 measured in December 2026), so a single failure says nothing.
+
+**Limits:**
+
+- GitHub starts scheduled runs late and skips many. An hourly schedule on the same account ran four to five times a day, with gaps of up to eleven hours. An outage can go unnoticed for that long.
+- A short outage between two runs is not seen at all.
+- GitHub turns schedules off after 60 days without activity in the repository.
+- If GitHub Actions is down, there is no check.
+
+**Test the alert:** Actions → Outside check → Run workflow with an address that returns 404, for example `https://status.philipp-klinger.com/does-not-exist`. After about six minutes the issue is open. Run it again with the default address: the issue is closed.
+
 ## Troubleshooting
 
 Commands run in `/srv/monitoring`. Problems of the proxy itself are in the runbook of [vps-edge](https://github.com/PhilippKlinger/vps-edge/blob/main/RUNBOOK.md#troubleshooting).
